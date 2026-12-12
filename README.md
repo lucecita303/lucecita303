@@ -1,0 +1,78 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/noche.svg">
+  <img src="./assets/dia.svg" width="100%" alt="Aura Cárdenas · Programo y enseño a programar">
+</picture>
+
+¡Hola! Soy **Aura** 💜 Estudio Ingeniería de Sistemas en la **Universidad de Pamplona** y enseño programación a niños en **Kodland**.
+
+En mis clases de Scratch me encanta cuando alguien pregunta «¿y si hacemos que…?». Así empiezan muchos de mis proyectos también. Me gusta trabajar con Python, explorar datos y salir a tomar el sol cuando necesito pensar un rato.
+
+[Ver mis proyectos ↓](#mis-proyectos-en-equipo) · [Mi bitácora](https://github.com/lucecita303/lucecita)
+
+## 🎮 ¿Te quedas un minuto en mi clase?
+
+Mi gatito está sobre **una sola estrella** que vale 10 puntos. Se queda quieto y el juego comprueba tres veces si la está tocando. Mira los bloques y elige tu respuesta.
+
+```text
+fijar puntos a 0
+repetir 3 veces
+    si el gatito toca la estrella
+        sumar 10 a puntos
+```
+
+**¿Cuántos puntos aparecen en pantalla?**
+
+<details>
+<summary>🟣 10 puntos</summary>
+
+¡Eso es lo que queremos que pase! Pero mira de nuevo los bloques. Después de sumar 10, ¿hay alguna instrucción que esconda la estrella o recuerde que ya la recogimos?
+
+</details>
+
+<details>
+<summary>🟡 30 puntos</summary>
+
+¡Exacto! El gatito sigue tocando la estrella en las tres vueltas.
+
+<img src="./assets/puntos.svg" width="100%" alt="En la primera vuelta suma 10 puntos, en la segunda lleva 20 y en la tercera termina con 30.">
+
+Para que solo sume una vez, podemos crear la variable `recogida`. Empieza en `no`. Si el gatito toca la estrella y `recogida` sigue en `no`, sumamos 10 y la cambiamos a `sí`.
+
+</details>
+
+<details>
+<summary>🚌 ¿Y qué tiene que ver esto con pagar un tiquete?</summary>
+
+Imagina que compras un pasaje, la página tarda y vuelves a pulsar «Pagar». ¿Cómo sabe la aplicación si le estás enviando el mismo intento otra vez?
+
+En **Vía Andina**, cada intento de pago tiene un identificador. Cuando llega de nuevo una solicitud con el mismo identificador, recuperamos el intento que ya existe. A esta propiedad la llamamos **idempotencia**.
+
+Es la misma idea que con nuestra estrella. Podemos recibir el mismo evento varias veces y contar su efecto una sola vez.
+
+[Ver el código y las pruebas que preparé](https://github.com/yendersonedwin-cloud/transporte-intermunicipal/pull/14)
+
+</details>
+
+## Mis proyectos en equipo
+
+<img src="./assets/eco.svg" width="28" height="28" alt="" align="absmiddle"> **[EcoClasifica](https://github.com/gjna2000/reciclador-residuos) · ¿En qué caneca va?**  
+[Conecté la detección y la clasificación de residuos](https://github.com/gjna2000/reciclador-residuos/commit/8af2d38770c82dcb76c17a7d9bd2c6f9c681e2e2) y trabajé en las reglas para recomendar cómo separarlos. El clasificador distingue 12 categorías.
+
+<img src="./assets/geoalerta.svg" width="28" height="28" alt="" align="absmiddle"> **[GeoAlerta IA](https://github.com/lucecita303/GeoAlerta) · ¿Cómo se estudia una ladera desde un mapa?**  
+[Integré el visor en Folium y el contrato de datos](https://github.com/lucecita303/GeoAlerta/pull/1) para un piloto académico sobre susceptibilidad a deslizamientos en Monteadentro, Pamplona.
+
+<img src="./assets/ceiba.svg" width="28" height="28" alt="" align="absmiddle"> **[Ceiba](https://github.com/DanielFelipeArenas/ceiba-lakehouse-retail-aws) · ¿Por qué importa un cero a la izquierda?**  
+Al [integrar tres catálogos en AWS](https://github.com/DanielFelipeArenas/ceiba-lakehouse-retail-aws/pull/4), conservé los ceros iniciales de los códigos DANE para que cada municipio coincidiera con sus registros de ventas.
+
+<img src="./assets/heat.svg" width="28" height="28" alt="" align="absmiddle"> **[heatBalance](https://github.com/lucecita303/heatBalance) · ¿Cómo consultar el hardware sin congelar la interfaz?**  
+[Automaticé la lectura del uso de CPU y GPU en segundo plano](https://github.com/lucecita303/heatBalance/pull/5). La aplicación usa esos datos para estimar la temperatura de ambos componentes.
+
+<img src="./assets/via.svg" width="28" height="28" alt="" align="absmiddle"> **[Vía Andina](https://github.com/yendersonedwin-cloud/transporte-intermunicipal) · ¿Qué pasa si rechazan mi pago?**  
+[Implementé los reintentos de pago](https://github.com/yendersonedwin-cloud/transporte-intermunicipal/pull/14) para conservar la silla hasta que venza la reserva. Verifiqué el flujo con 16 pruebas en PostgreSQL.
+
+---
+
+**Trabajo con** · `Python` `SQL` `PyTorch` `PySpark` `AWS` `Django` `PostgreSQL` `Docker`  
+**Enseño con** · `Scratch` `Minecraft`
+
+[Explorar mis repositorios](https://github.com/lucecita303?tab=repositories)
