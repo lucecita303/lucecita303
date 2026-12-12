@@ -1,4 +1,5 @@
 """Genera las tarjetas de Terminal Pixel. Solo usa la biblioteca estándar de Python."""
+from base64 import b64decode
 from collections import Counter
 from datetime import datetime
 from html import escape
@@ -75,10 +76,67 @@ def activity(login):
     }
 
 
+# Nombres habituales de los kernels. No se ejecutan ni se publican las celdas.
+KERNELS = {
+    "python": "Python", "python3": "Python", "ipython": "Python",
+    "r": "R", "ir": "R", "julia": "Julia", "scala": "Scala", "sql": "SQL",
+    "javascript": "JavaScript", "typescript": "TypeScript", "java": "Java",
+    "c": "C", "c++": "C++", "cpp": "C++", "ruby": "Ruby", "go": "Go",
+    "bash": "Shell", "shell": "Shell", "rust": "Rust", "haskell": "Haskell",
+}
+
+
+def notebook_code(document):
+    meta = document.get("metadata") or {}
+    info = meta.get("language_info") or {}
+    kernel = meta.get("kernelspec") or {}
+    default = info.get("name") or kernel.get("language") or kernel.get("name") or ""
+    counts = Counter()
+    for cell in document.get("cells", []):
+        if cell.get("cell_type") != "code":
+            continue
+        editor = (cell.get("metadata") or {}).get("vscode") or {}
+        raw = editor.get("languageId") or default
+        lang = KERNELS.get(str(raw).strip().lower(), "Sin identificar")
+        source = "".join(cell.get("source") or [])
+        if source.strip():
+            counts[lang] += len(source.encode("utf-8"))
+    return counts
+
+
+def notebooks(owner, name, branch):
+    url = f"repos/{owner}/{name}/git"
+    tree = api(f"{url}/trees/{quote(branch, safe='')}?recursive=1")
+    if tree.get("truncated"):
+        raise ValueError("GitHub entregó un árbol incompleto. Se conserva el último resultado.")
+    result = Counter()
+    skipped = 0
+    for item in tree["tree"]:
+        if item["type"] != "blob" or not item["path"].lower().endswith(".ipynb"):
+            continue
+        if ".ipynb_checkpoints" in item["path"].split("/"):
+            continue
+        if item.get("size", 0) > 20_000_000:
+            skipped += 1
+            continue
+        blob = api(f"{url}/blobs/{item['sha']}")
+        try:
+            doc = json.loads(b64decode(blob["content"]))
+            if not isinstance(doc.get("cells"), list):
+                skipped += 1
+                continue
+            result.update(notebook_code(doc))
+        except (ValueError, AttributeError, TypeError):
+            skipped += 1
+    return result, skipped
+
+
 def language_counts(login):
     """Una página puede incluir forks. Paginar antes de filtrarlos."""
     owner = quote(login, safe="")
     counts = Counter()
+    github = Counter()
+    omitted = 0
     page = 1
     n_repos = 0
     while True:
@@ -94,13 +152,18 @@ def language_counts(login):
                 raise ValueError("Respuesta de lenguajes inesperada")
             if languages:
                 n_repos += 1
+                github.update(languages)
+                if languages.pop("Jupyter Notebook", 0):
+                    code, skipped = notebooks(owner, name, repo["default_branch"])
+                    counts.update(code)
+                    omitted += skipped
                 counts.update(languages)
         if len(repos) < 100:
             break
         page += 1
     if not counts.total():
         raise ValueError("GitHub no devolvió lenguajes. Se conserva la última publicación.")
-    return counts, n_repos
+    return counts, n_repos, github, omitted
 
 
 def ordered(counts):
@@ -178,8 +241,8 @@ def kitty():
         "pmpwwwwwwwwwwwwwwwwpmp",
         "pmpwwwwwwwwwwwwwwwwpmp",
         "pmpwwwwwwwwwwwwwwwwpmp",
-        "pmpwppwwwddddwwwppwpmp",
-        "pppwwwwwdwwwwdwwwwwppp",
+        "pmpwppwwdwwwwdwwppwpmp",
+        "pppwwwwwwddddwwwwwwppp",
         "...owwwwwwwwwwwwwwom..",
         "....oooooooooooooom...",
         ".............mmmm.....",
@@ -258,7 +321,7 @@ def language_card(counts, date):
     return svg("languages", "Lenguajes más usados", desc, body, date)
 
 
-def publish(directory, stats, counts, n_repos, now):
+def publish(directory, stats, counts, n_repos, github, omitted, now):
     date = f"{now.day} {MONTHS[now.month - 1]} {now.year}"
     files = {"actividad.svg": stats_card(stats, date), "lenguajes.svg": language_card(counts, date)}
     docs = [f"# Mi actividad en GitHub · {date}", "", "## Últimos 12 meses", ""]
@@ -270,6 +333,17 @@ def publish(directory, stats, counts, n_repos, now):
              "| Lenguaje | Bytes | Porcentaje |", "| --- | ---: | ---: |"]
     for name, amount in ordered(counts):
         docs.append(f"| {escape(name)} | {number(amount)} | {pct(amount, counts.total())} |")
+    docs += ["", "En los cuadernos Jupyter solo cuento el contenido de las celdas de código. "
+             "Uso el lenguaje declarado en la celda o en el cuaderno. Dejo fuera el texto explicativo, "
+             "las salidas, las imágenes y los puntos de control automáticos."]
+    if omitted:
+        docs.append(f"Cuadernos omitidos por formato incompatible o tamaño mayor a 20 MB: {omitted}.")
+    docs += ["", "## Recuento original de GitHub", "",
+             "GitHub agrupa los archivos de Jupyter completos bajo una sola categoría. "
+             "Estos son los datos antes de separar las celdas de código.", "",
+             "| Lenguaje o formato | Bytes | Porcentaje |", "| --- | ---: | ---: |"]
+    for name, amount in ordered(github):
+        docs.append(f"| {escape(name)} | {number(amount)} | {pct(amount, github.total())} |")
     files["README.md"] = "\n".join(docs) + "\n"
     for path, content in files.items():
         (directory / path).write_text(content, encoding="utf-8")
@@ -278,10 +352,10 @@ def publish(directory, stats, counts, n_repos, now):
 def main():
     owner = os.environ["GITHUB_REPOSITORY_OWNER"]
     stats = activity(owner)
-    counts, n_repos = language_counts(owner)
+    counts, n_repos, github, omitted = language_counts(owner)
     directory = Path("tarjetas")
     directory.mkdir(exist_ok=True)
-    publish(directory, stats, counts, n_repos, datetime.now(ZoneInfo("America/Bogota")))
+    publish(directory, stats, counts, n_repos, github, omitted, datetime.now(ZoneInfo("America/Bogota")))
 
 
 if __name__ == "__main__":
