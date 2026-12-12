@@ -7,7 +7,7 @@
 
 En mis clases de Scratch me encanta cuando alguien pregunta «¿y si hacemos que…?». Así empiezan muchos de mis proyectos también. Me gusta trabajar con Python, explorar datos y salir a tomar el sol cuando necesito pensar un rato.
 
-[Ver mis proyectos ↓](#mis-proyectos-en-equipo) · [Mi bitácora](https://github.com/lucecita303/lucecita)
+[Ver mis proyectos ↓](#mis-proyectos-en-equipo) · [Mi stack tecnológico ↓](#mi-stack-tecnológico) · [Mi bitácora](https://github.com/lucecita303/lucecita)
 
 ## 🎮 ¿Te quedas un minuto en mi clase?
 
@@ -70,9 +70,26 @@ Al [integrar tres catálogos en AWS](https://github.com/DanielFelipeArenas/ceiba
 <img src="./assets/via.svg" width="28" height="28" alt="" align="absmiddle"> **[Vía Andina](https://github.com/yendersonedwin-cloud/transporte-intermunicipal) · ¿Qué pasa si rechazan mi pago?**  
 [Implementé los reintentos de pago](https://github.com/yendersonedwin-cloud/transporte-intermunicipal/pull/14) para conservar la silla hasta que venza la reserva. Verifiqué el flujo con 16 pruebas en PostgreSQL.
 
----
+## Mi stack tecnológico
 
-**Trabajo con** · `Python` `SQL` `PyTorch` `PySpark` `AWS` `Django` `PostgreSQL` `Docker`  
-**Enseño con** · `Scratch` `Minecraft`
+Abre una tarjeta para ver cómo uso estas tecnologías en un proyecto.
+
+<p align="center">
+  <a href="https://github.com/lucecita303/renderSpringboot" title="Ver Chat en Java"><img src="./assets/stack/lenguajes.svg" width="395" alt="Lenguajes — Python · Java · C · JavaScript · SQL. Ver Chat en Java."></a>
+  <a href="https://github.com/lucecita303/frontend_libreria" title="Ver Librería en React"><img src="./assets/stack/web.svg" width="395" alt="Desarrollo web — HTML · CSS · React · Django · Spring Boot. Ver Librería en React."></a>
+  <a href="https://github.com/gjna2000/reciclador-residuos" title="Ver EcoClasifica"><img src="./assets/stack/ia.svg" width="395" alt="IA y visión artificial — PyTorch · Hugging Face · OpenCV · CUDA. Ver EcoClasifica."></a>
+  <a href="https://github.com/DanielFelipeArenas/ceiba-lakehouse-retail-aws" title="Ver Ceiba"><img src="./assets/stack/datos.svg" width="395" alt="Datos y nube — PostgreSQL · PySpark · AWS Glue · S3 · Lambda. Ver Ceiba."></a>
+  <a href="https://github.com/lucecita303/heatBalance" title="Ver heatBalance"><img src="./assets/stack/interfaces.svg" width="395" alt="Interfaces y gráficos — Streamlit · CustomTkinter · Folium · Matplotlib. Ver heatBalance."></a>
+  <a href="https://github.com/yendersonedwin-cloud/transporte-intermunicipal" title="Ver Vía Andina"><img src="./assets/stack/herramientas.svg" width="395" alt="Herramientas y pruebas — Git · GitHub Actions · Docker · pytest · Render · Neon. Ver Vía Andina."></a>
+</p>
+
+<details>
+<summary>🎓 Lo que enseño y lo que practico en la universidad</summary>
+
+En mis clases uso **Scratch** y **Minecraft** para que los niños aprendan a programar creando juegos. En la universidad he trabajado con **C y OpenMP** para comparar programas secuenciales y paralelos. También he practicado programación funcional con **Haskell** y programación lógica con **Prolog**.
+
+</details>
+
+---
 
 [Explorar mis repositorios](https://github.com/lucecita303?tab=repositories)
