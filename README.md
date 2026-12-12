@@ -2,8 +2,8 @@
 
 ## Últimos 12 meses
 
-- Contribuciones · 169
-- Commits · 144
+- Contribuciones · 170
+- Commits · 145
 - Pull requests · 20
 - Días activos · 22
 - Repos con commits · 8
