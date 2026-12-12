@@ -1,4 +1,4 @@
-"""Genera las tarjetas de Terminal Pixel. Solo usa la biblioteca estándar de Python."""
+"""Generate Terminal Pixel cards using only the Python standard library."""
 from base64 import b64decode
 from collections import Counter
 from datetime import datetime
@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 
 QUERY = """
-query Actividad($login: String!) {
+query Activity($login: String!) {
   user(login: $login) {
     contributionsCollection {
       totalCommitContributions
@@ -32,13 +32,13 @@ MINT, PURPLE, PINK, BLUE, GOLD, GREEN = (
     "#77eed8", "#c5abff", "#ffacd3", "#8edaff", "#ffd089", "#a6e9a2"
 )
 COLORS = (MINT, PURPLE, PINK, BLUE, GOLD, GREEN)
-MONTHS = "ene feb mar abr may jun jul ago sep oct nov dic".split()
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 PAPER = "#f7f6ff"
 INK = "#171831"
 
 
 def api(endpoint, body=None):
-    """Consulta GitHub. Los parámetros nunca provienen de las tarjetas generadas."""
+    """Query GitHub without using generated cards as inputs."""
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "Terminal-Pixel"}
     if body is not None:
         headers["Content-Type"] = "application/json"
@@ -68,15 +68,15 @@ def activity(login):
     days = {d["date"] for week in calendar["weeks"] for d in week["contributionDays"]
             if d["contributionCount"] > 0}
     return {
-        "contribuciones": calendar["totalContributions"],
+        "contributions": calendar["totalContributions"],
         "Commits": stats["totalCommitContributions"],
         "Pull requests": stats["totalPullRequestContributions"],
-        "Días activos": len(days),
-        "Repos con commits": stats["totalRepositoriesWithContributedCommits"],
+        "Active days": len(days),
+        "Repos with commits": stats["totalRepositoriesWithContributedCommits"],
     }
 
 
-# Nombres habituales de los kernels. No se ejecutan ni se publican las celdas.
+# Common kernel names. Cells are never executed or published.
 KERNELS = {
     "python": "Python", "python3": "Python", "ipython": "Python",
     "r": "R", "ir": "R", "julia": "Julia", "scala": "Scala", "sql": "SQL",
@@ -97,7 +97,7 @@ def notebook_code(document):
             continue
         editor = (cell.get("metadata") or {}).get("vscode") or {}
         raw = editor.get("languageId") or default
-        lang = KERNELS.get(str(raw).strip().lower(), "Sin identificar")
+        lang = KERNELS.get(str(raw).strip().lower(), "Unknown")
         source = "".join(cell.get("source") or [])
         if source.strip():
             counts[lang] += len(source.encode("utf-8"))
@@ -108,7 +108,7 @@ def notebooks(owner, name, branch):
     url = f"repos/{owner}/{name}/git"
     tree = api(f"{url}/trees/{quote(branch, safe='')}?recursive=1")
     if tree.get("truncated"):
-        raise ValueError("GitHub entregó un árbol incompleto. Se conserva el último resultado.")
+        raise ValueError("GitHub returned an incomplete tree. Keeping the previous results.")
     result = Counter()
     skipped = 0
     for item in tree["tree"]:
@@ -132,7 +132,7 @@ def notebooks(owner, name, branch):
 
 
 def language_counts(login):
-    """Una página puede incluir forks. Paginar antes de filtrarlos."""
+    """Paginate before filtering out forks."""
     owner = quote(login, safe="")
     counts = Counter()
     github = Counter()
@@ -149,7 +149,7 @@ def language_counts(login):
             name = quote(repo["name"], safe="")
             languages = api(f"repos/{owner}/{name}/languages")
             if any(type(v) is not int or v < 0 for v in languages.values()):
-                raise ValueError("Respuesta de lenguajes inesperada")
+                raise ValueError("Unexpected language response")
             if languages:
                 n_repos += 1
                 github.update(languages)
@@ -162,7 +162,7 @@ def language_counts(login):
             break
         page += 1
     if not counts.total():
-        raise ValueError("GitHub no devolvió lenguajes. Se conserva la última publicación.")
+        raise ValueError("GitHub returned no languages. Keeping the previous results.")
     return counts, n_repos, github, omitted
 
 
@@ -173,18 +173,18 @@ def ordered(counts):
 def top(counts):
     rows = ordered(counts)
     if len(rows) > 6:
-        rows = rows[:5] + [("Otros", sum(v for _, v in rows[5:]))]
+        rows = rows[:5] + [("Other", sum(v for _, v in rows[5:]))]
     return rows
 
 
 def pct(value, total):
     if value * 1000 < total:
-        return "<0,1 %"
-    return f"{100 * value / total:.1f} %".replace(".", ",")
+        return "<0.1%"
+    return f"{100 * value / total:.1f}%"
 
 
 def number(value):
-    return format(value, ",").replace(",", ".")
+    return format(value, ",")
 
 
 def box(x, y, w, h, color, radius=0, attrs=""):
@@ -199,7 +199,7 @@ def label(x, y, text, size=32, color=PAPER, bold=False, right=False):
 
 
 def pixel(x, y, s, rows, palette, klass=""):
-    """Convierte un sprite de píxeles a trazos SVG sin dependencias externas."""
+    """Convert a pixel sprite to SVG paths without external dependencies."""
     result = []
     for key, color in palette.items():
         p = "".join(f"M{i} {j}h1v1h-1Z" for j, row in enumerate(rows)
@@ -263,12 +263,12 @@ def svg(kind, title, desc, body, date):
     frame += badge(kind, GOLD if kind == "stats" else color)
     frame += label(129, 89, title, 41, color, True)
     frame += box(42, 486, 706, 2, "#373c59")
-    frame += label(44, 530, "Últimos 12 meses" if kind == "stats" else "Por bytes de código",
+    frame += label(44, 530, "Last 12 months" if kind == "stats" else "By bytes of code",
                    27, "#c1c6e2")
     frame += label(747, 530, date, 27, "#c1c6e2", right=True)
     return f"""<svg width="790" height="560" viewBox="0 0 790 560" role="img"
- xmlns="http://www.w3.org/2000/svg" aria-labelledby="titulo detalle">
-<title id="titulo">{escape(title)}</title><desc id="detalle">{escape(desc)}</desc>
+ xmlns="http://www.w3.org/2000/svg" aria-labelledby="title description">
+<title id="title">{escape(title)}</title><desc id="description">{escape(desc)}</desc>
 <defs><linearGradient id="bg" x2="1" y2=".35">
 <stop stop-color="#171b33"/><stop offset="1" stop-color="#111428"/></linearGradient></defs>
 <style>
@@ -298,8 +298,8 @@ def stats_card(stats, date):
         y = 346 + 93 * (i // 2)
         body += label(x, y, number(amount), 46, COLORS[i + 1], True)
         body += label(x, y + 34, name, 30)
-    desc = "Últimos 12 meses. " + ". ".join(f"{k}: {number(v)}" for k, v in stats.items())
-    return svg("stats", "Mi actividad", desc, body, date)
+    desc = "Last 12 months. " + ". ".join(f"{k}: {number(v)}" for k, v in stats.items())
+    return svg("stats", "My activity", desc, body, date)
 
 
 def language_card(counts, date):
@@ -311,37 +311,37 @@ def language_card(counts, date):
         name = name if len(name) < 29 else name[:26] + "…"
         body += label(43, y, name, 31 if len(name) < 23 else 27, PAPER, True)
         body += label(747, y, pct(amount, total), 31, COLORS[i], True, True)
-        # El porcentaje es exacto al redondeo indicado. Las barras son segmentadas.
+        # Round the label only. Use the full ratio for each segmented bar.
         for j in range(47):
             fill = max(0, min(1, (amount * 47 / total) - j))
             body += box(44 + j * 15, y + 11, 12, 13, "#313953", 2)
             if fill:
                 body += box(44 + j * 15, y + 11, round(12 * fill, 2), 13, COLORS[i], 2)
-    desc = "Por bytes de código. " + ". ".join(f"{name}: {pct(n, total)}" for name, n in rows)
-    return svg("languages", "Lenguajes más usados", desc, body, date)
+    desc = "By bytes of code. " + ". ".join(f"{name}: {pct(n, total)}" for name, n in rows)
+    return svg("languages", "Most used languages", desc, body, date)
 
 
 def publish(directory, stats, counts, n_repos, github, omitted, now):
-    date = f"{now.day} {MONTHS[now.month - 1]} {now.year}"
+    date = f"{MONTHS[now.month - 1]} {now.day}, {now.year}"
     files = {"actividad.svg": stats_card(stats, date), "lenguajes.svg": language_card(counts, date)}
-    docs = [f"# Mi actividad en GitHub · {date}", "", "## Últimos 12 meses", ""]
+    docs = [f"# My GitHub activity · {date}", "", "## Last 12 months", ""]
     docs += [f"- {key.capitalize()} · {number(value)}" for key, value in stats.items()]
-    docs += ["", "## Lenguajes por volumen de código", "",
-             f"GitHub detectó código en {n_repos} repositorios públicos propios. "
-             "Excluyo los forks y el repositorio del perfil. Los porcentajes reflejan "
-             "el contenido de estos repositorios, incluidos los aportes del equipo.", "",
-             "| Lenguaje | Bytes | Porcentaje |", "| --- | ---: | ---: |"]
+    docs += ["", "## Languages by code volume", "",
+             f"GitHub found code in {n_repos} of my public repositories. "
+             "I exclude forks and my profile repository. These percentages include "
+             "code contributed by my teammates.", "",
+             "| Language | Bytes | Share |", "| --- | ---: | ---: |"]
     for name, amount in ordered(counts):
         docs.append(f"| {escape(name)} | {number(amount)} | {pct(amount, counts.total())} |")
-    docs += ["", "En los cuadernos Jupyter solo cuento el contenido de las celdas de código. "
-             "Uso el lenguaje declarado en la celda o en el cuaderno. Dejo fuera el texto explicativo, "
-             "las salidas, las imágenes y los puntos de control automáticos."]
+    docs += ["", "For Jupyter notebooks, I count only code cells and use the language "
+             "declared by the cell or the notebook. I skip explanatory text, outputs, "
+             "images, and automatic checkpoints."]
     if omitted:
-        docs.append(f"Cuadernos omitidos por formato incompatible o tamaño mayor a 20 MB: {omitted}.")
-    docs += ["", "## Recuento original de GitHub", "",
-             "GitHub agrupa los archivos de Jupyter completos bajo una sola categoría. "
-             "Estos son los datos antes de separar las celdas de código.", "",
-             "| Lenguaje o formato | Bytes | Porcentaje |", "| --- | ---: | ---: |"]
+        docs.append(f"I skipped {omitted} notebook(s) with an unsupported format or a size over 20 MB.")
+    docs += ["", "## GitHub’s original breakdown", "",
+             "GitHub counts entire Jupyter notebooks as one category. "
+             "Here are the numbers before I break down the code cells by language.", "",
+             "| Language or format | Bytes | Share |", "| --- | ---: | ---: |"]
     for name, amount in ordered(github):
         docs.append(f"| {escape(name)} | {number(amount)} | {pct(amount, github.total())} |")
     files["README.md"] = "\n".join(docs) + "\n"

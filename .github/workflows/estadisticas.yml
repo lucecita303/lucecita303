@@ -1,8 +1,8 @@
-name: Estadísticas de Terminal Pixel
+name: Terminal Pixel stats
 
 on:
   schedule:
-    - cron: '23 11 * * *' # 06:23 en Colombia
+    - cron: '23 11 * * *' # 06:23 in Colombia
   workflow_dispatch:
   push:
     branches: [main]
@@ -20,16 +20,17 @@ concurrency:
 
 jobs:
   actualizar:
+    name: Refresh profile cards
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Consultar GitHub y dibujar las tarjetas
+      - name: Fetch GitHub data and draw the cards
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/estadisticas.py
-      - name: Publicar únicamente los resultados en la rama metricas
+      - name: Publish the generated cards and report to the metricas branch
         run: |
           set -euo pipefail
           if git ls-remote --exit-code --heads origin refs/heads/metricas > /dev/null; then
@@ -43,5 +44,5 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Actualiza la actividad y los lenguajes del perfil"
+          git commit -m "Refresh GitHub activity and language cards"
           git push origin HEAD:refs/heads/metricas
