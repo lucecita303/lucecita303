@@ -7,7 +7,7 @@
 
 En mis clases de Scratch me encanta cuando alguien pregunta «¿y si hacemos que…?». Así empiezan muchos de mis proyectos también. Me gusta trabajar con Python, explorar datos y salir a tomar el sol cuando necesito pensar un rato.
 
-[Ver mis proyectos ↓](#mis-proyectos-en-equipo) · [Mi stack tecnológico ↓](#mi-stack-tecnológico) · [Mi bitácora](https://github.com/lucecita303/lucecita)
+[Ver mis proyectos ↓](#mis-proyectos-en-equipo) · [Mi stack tecnológico ↓](#mi-stack-tecnológico) · [Estadísticas ↓](#mi-actividad-en-github) · [Mi bitácora](https://github.com/lucecita303/lucecita)
 
 ## 🎮 ¿Te quedas un minuto en mi clase?
 
@@ -87,6 +87,24 @@ Abre una tarjeta para ver cómo uso estas tecnologías en un proyecto.
 <summary>🎓 Lo que enseño y lo que practico en la universidad</summary>
 
 En mis clases uso **Scratch** y **Minecraft** para que los niños aprendan a programar creando juegos. En la universidad he trabajado con **C y OpenMP** para comparar programas secuenciales y paralelos. También he practicado programación funcional con **Haskell** y programación lógica con **Prolog**.
+
+</details>
+
+## Mi actividad en GitHub
+
+<p align="center">
+  <a href="https://github.com/lucecita303/lucecita303/tree/metricas" title="Consultar las cifras de actividad"><img src="https://raw.githubusercontent.com/lucecita303/lucecita303/metricas/actividad.svg" alt="Mis contribuciones, commits, pull requests, días activos y repositorios con commits en los últimos 12 meses. Abrir las cifras en texto." width="395"></a>
+  <a href="https://github.com/lucecita303/lucecita303/tree/metricas#lenguajes-por-volumen-de-código" title="Consultar todos los lenguajes"><img src="https://raw.githubusercontent.com/lucecita303/lucecita303/metricas/lenguajes.svg" alt="Mis lenguajes más usados por bytes de código. Abrir la tabla completa con porcentajes." width="395"></a>
+</p>
+
+<details>
+<summary>📊 ¿Cómo se calculan estas cifras?</summary>
+
+GitHub Actions actualiza las tarjetas cada día. La primera resume los últimos 12 meses de actividad que registra GitHub.
+
+Para los lenguajes sumo los bytes de código de mis repositorios públicos, incluidos los aportes del equipo. Excluyo los *forks* y este perfil. En Jupyter cuento solo las celdas de código y las agrupo por su lenguaje declarado.
+
+[Ver todas las cifras](https://github.com/lucecita303/lucecita303/tree/metricas) · [Consultar las actualizaciones](https://github.com/lucecita303/lucecita303/actions/workflows/estadisticas.yml)
 
 </details>
 
